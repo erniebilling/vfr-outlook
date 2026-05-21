@@ -13,13 +13,28 @@ interface Props {
 }
 
 export default function RegionMap({ airports, centerLat, centerLon, radiusMiles, dayIndex, selectedIcao, onSelect }: Props) {
-  // Pad the bounds by the radius so the circle fits
-  const degPad = radiusMiles / 69
-  const fitBounds = useMemo(() => ([
-    { lat: centerLat - degPad, lon: centerLon - degPad },
-    { lat: centerLat + degPad, lon: centerLon + degPad },
-  ] as [{ lat: number; lon: number }, { lat: number; lon: number }]),
-  [centerLat, centerLon, degPad])
+  const fitBounds = useMemo(() => {
+    if (airports.length === 0) {
+      const degPad = radiusMiles / 69
+      return [
+        { lat: centerLat - degPad, lon: centerLon - degPad },
+        { lat: centerLat + degPad, lon: centerLon + degPad },
+      ] as [{ lat: number; lon: number }, { lat: number; lon: number }]
+    }
+    const lats = airports.map(a => a.lat)
+    const lons = airports.map(a => a.lon)
+    const minLat = Math.min(...lats)
+    const maxLat = Math.max(...lats)
+    const minLon = Math.min(...lons)
+    const maxLon = Math.max(...lons)
+    // Add 15% padding around the actual airport spread
+    const latPad = Math.max((maxLat - minLat) * 0.15, 0.1)
+    const lonPad = Math.max((maxLon - minLon) * 0.15, 0.1)
+    return [
+      { lat: minLat - latPad, lon: minLon - lonPad },
+      { lat: maxLat + latPad, lon: maxLon + lonPad },
+    ] as [{ lat: number; lon: number }, { lat: number; lon: number }]
+  }, [airports, centerLat, centerLon, radiusMiles])
 
   return (
     <AirportMap
