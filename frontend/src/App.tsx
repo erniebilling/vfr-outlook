@@ -64,37 +64,10 @@ export default function App() {
   return (
     <div className="min-h-screen bg-gray-950 text-gray-100">
       <header className="border-b border-gray-800 px-4 sm:px-6 py-4">
-        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4 flex-wrap">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
           <div>
             <h1 className="text-xl font-bold tracking-tight">✈ VFR Outlook</h1>
             <p className="text-xs text-gray-500">14-day VFR probability forecast</p>
-          </div>
-          <div className="flex items-center gap-4 flex-1 min-w-0">
-            <button
-              onClick={() => setUseNm(v => !v)}
-              className="text-xs px-3 py-1.5 rounded border border-gray-700 bg-gray-800 hover:bg-gray-700 transition-colors text-gray-300 shrink-0"
-              title="Toggle distance units"
-            >
-              {useNm ? 'NM' : 'mi'}
-            </button>
-            {tab === 'region' && (
-              <div className="flex-1 min-w-0 flex gap-2">
-                <div className="flex-1 min-w-0">
-                  <SearchBar onSearch={handleSearch} loading={isLoading && !useLocation} />
-                </div>
-                <button
-                  onClick={handleLocate}
-                  disabled={geoLoading || (isLoading && useLocation)}
-                  title="Show airports near my current location"
-                  className="shrink-0 px-3 py-2 rounded-lg border border-gray-600 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300 text-sm"
-                >
-                  {geoLoading || (isLoading && useLocation)
-                    ? '…'
-                    : <><span>⊕</span><span className="hidden sm:inline"> My Location</span></>
-                  }
-                </button>
-              </div>
-            )}
           </div>
         </div>
 
@@ -138,8 +111,38 @@ export default function App() {
         <LegendBar />
         <ScoringPanel />
 
+        {/* Shared unit toggle */}
+        <div className="flex items-center gap-2">
+          <span className="text-xs text-gray-500">Distance units:</span>
+          <button
+            onClick={() => setUseNm(v => !v)}
+            className="text-xs px-3 py-1.5 rounded border border-gray-700 bg-gray-800 hover:bg-gray-700 transition-colors text-gray-300"
+            title="Toggle distance units"
+          >
+            {useNm ? 'NM' : 'mi'}
+          </button>
+        </div>
+
         {tab === 'region' && (
           <>
+            {/* Search controls */}
+            <div className="flex gap-2">
+              <div className="flex-1 min-w-0">
+                <SearchBar onSearch={handleSearch} loading={isLoading && !useLocation} />
+              </div>
+              <button
+                onClick={handleLocate}
+                disabled={geoLoading || (isLoading && useLocation)}
+                title="Show airports near my current location"
+                className="shrink-0 px-3 py-2 rounded-lg border border-gray-600 bg-gray-800 hover:bg-gray-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors text-gray-300 text-sm"
+              >
+                {geoLoading || (isLoading && useLocation)
+                  ? '…'
+                  : <><span>⊕</span><span className="hidden sm:inline"> My Location</span></>
+                }
+              </button>
+            </div>
+
             {!selectedIcao && !geoCoords && !geoLoading && (
               <div className="text-center py-20 text-gray-500">
                 <div className="text-5xl mb-4">✈</div>
