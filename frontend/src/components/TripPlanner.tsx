@@ -195,13 +195,14 @@ interface Props {
 export default function TripPlanner({ useNm, minRwyFt, onMinRwyFtChange, hardSurface, onHardSurfaceChange }: Props) {
   const [origin, setOrigin] = useState<string | null>(null)
   const [dest, setDest] = useState<string | null>(null)
-  const [corridorWidth, setCorridorWidth] = useState(50)
+  const [corridorWidth, setCorridorWidth] = useState(50) // display units (NM or mi depending on useNm)
   const [maxAirports, setMaxAirports] = useState(15)
   const [activeDayIndex, setActiveDayIndex] = useState(0)
   const [selectedIcao, setSelectedIcao] = useState<string | null>(null)
 
+  const corridorWidthMiles = useNm ? Math.round(corridorWidth * 1.151) : corridorWidth
   const { data, isLoading, isError, error } = useTrip(
-    origin, dest, corridorWidth, maxAirports, minRwyFt, hardSurface,
+    origin, dest, corridorWidthMiles, maxAirports, minRwyFt, hardSurface,
   )
 
   const today = new Date().toISOString().slice(0, 10)
@@ -242,11 +243,8 @@ export default function TripPlanner({ useNm, minRwyFt, onMinRwyFtChange, hardSur
               type="number"
               min={10}
               max={150}
-              value={useNm ? Math.round(corridorWidth / 1.151) : corridorWidth}
-              onChange={e => {
-                const v = Number(e.target.value)
-                setCorridorWidth(useNm ? Math.round(v * 1.151) : v)
-              }}
+              value={corridorWidth}
+              onChange={e => setCorridorWidth(Number(e.target.value))}
               className="w-16 bg-gray-800 border border-gray-700 rounded px-2 py-1 text-white text-xs focus:outline-none focus:border-blue-500"
             />
           </label>

@@ -1,4 +1,4 @@
-import { useState, useRef } from 'react'
+import React, { useState, useRef } from 'react'
 import type { RegionResponse, AirportForecast, DayForecast, Advisory } from '../types/forecast'
 import { scoreBgClass, scoreLabel, formatDate } from '../lib/score'
 import ForecastTable from './ForecastTable'
@@ -299,7 +299,6 @@ export default function RegionDashboard({
   const [activeDayIndex, setActiveDayIndex] = useState(0)
   const [showMap, setShowMap] = useState(true)
 
-  const selectedAirport = data.airports.find(a => a.icao === selectedIcao) ?? null
   const dayHeaders = data.airports[0]?.daily_forecasts ?? []
 
   return (
@@ -417,15 +416,33 @@ export default function RegionDashboard({
           </thead>
           <tbody>
             {data.airports.map(airport => (
-              <AirportRow
-                key={airport.icao}
-                airport={airport}
-                days={airport.daily_forecasts}
-                selected={selectedIcao === airport.icao}
-                onClick={() => setSelectedIcao(prev => prev === airport.icao ? null : airport.icao)}
-                useNm={useNm}
-                activeDayIndex={activeDayIndex}
-              />
+              <React.Fragment key={airport.icao}>
+                <AirportRow
+                  airport={airport}
+                  days={airport.daily_forecasts}
+                  selected={selectedIcao === airport.icao}
+                  onClick={() => setSelectedIcao(prev => prev === airport.icao ? null : airport.icao)}
+                  useNm={useNm}
+                  activeDayIndex={activeDayIndex}
+                />
+                {selectedIcao === airport.icao && (
+                  <tr>
+                    <td colSpan={2 + dayHeaders.length} className="p-0">
+                      <div className="px-2 pb-3 pt-1">
+                        <div className="flex justify-end mb-1">
+                          <button
+                            onClick={() => setSelectedIcao(null)}
+                            className="text-gray-500 hover:text-gray-300 text-xs px-2 py-0.5 rounded hover:bg-gray-700 transition-colors"
+                          >
+                            ✕ Collapse
+                          </button>
+                        </div>
+                        <ForecastTable data={airport} />
+                      </div>
+                    </td>
+                  </tr>
+                )}
+              </React.Fragment>
             ))}
           </tbody>
         </table>
@@ -434,12 +451,6 @@ export default function RegionDashboard({
       <p className="text-xs text-gray-600">
         Drag the slider or click a column header to change the forecast day shown on the map. Click any row to expand the full detail.
       </p>
-
-      {selectedAirport && (
-        <div className="mt-2">
-          <ForecastTable data={selectedAirport} />
-        </div>
-      )}
     </div>
   )
 }
