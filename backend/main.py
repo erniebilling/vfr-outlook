@@ -10,11 +10,18 @@ from otel import configure_otel
 configure_otel()
 
 import httpx
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
+from slowapi.util import get_remote_address
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from routers import airport, tiles
+
+# Shared limiter instance — imported by routers that need per-endpoint limits.
+limiter = Limiter(key_func=get_remote_address)
 
 
 @asynccontextmanager
@@ -36,6 +43,9 @@ app = FastAPI(
     version="0.1.0",
     lifespan=lifespan,
 )
+
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 _default_origins = "http://localhost:5173,http://localhost:3000"
 allow_origins = os.environ.get("CORS_ORIGINS", _default_origins).split(",")
