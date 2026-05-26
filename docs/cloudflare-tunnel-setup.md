@@ -1,4 +1,4 @@
-# Cloudflare Tunnel Setup: www.vfr-outlook.broken-top.com
+# Cloudflare Tunnel Setup: vfr-outlook.broken-top.com
 
 Exposes the app publicly via a Cloudflare Tunnel — no public IP or open inbound ports required.
 
@@ -37,10 +37,10 @@ cloudflared tunnel login
 cloudflared tunnel create vfr-outlook
 # Note the tunnel ID (UUID) printed in the output
 
-cloudflared tunnel route dns vfr-outlook www.vfr-outlook.broken-top.com
+cloudflared tunnel route dns vfr-outlook vfr-outlook.broken-top.com
 ```
 
-This creates a CNAME in Cloudflare DNS: `www.vfr-outlook.broken-top.com → <tunnel-id>.cfargotunnel.com`
+This creates a CNAME in Cloudflare DNS: `vfr-outlook.broken-top.com → <tunnel-id>.cfargotunnel.com`
 
 ### 3. Create the credentials secret in the cluster
 
