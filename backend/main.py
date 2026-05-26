@@ -14,7 +14,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
-from routers import airport
+from routers import airport, tiles
 
 
 @asynccontextmanager
@@ -49,6 +49,7 @@ app.add_middleware(
 )
 
 app.include_router(airport.router)
+app.include_router(tiles.router)
 
 # Instrument FastAPI (adds server-side spans for every request) and httpx
 # (propagates trace context to outbound weather API calls).

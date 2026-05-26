@@ -8,8 +8,8 @@ metadata:
     tekton.dev/description: >
       Builds the frontend container image with kaniko and pushes it to the
       local cluster registry at registry.registry.svc.cluster.local:5000.
-      The VITE_OPENAIP_API_KEY build arg is injected from the openaip-credentials
-      secret in the vfr-outlook namespace — it is never passed as a plain param.
+      OpenAIP tiles are proxied through the backend — no API key is needed at
+      frontend build time.
   labels:
     app.kubernetes.io/component: task
     app.kubernetes.io/part-of: tekton-ci
@@ -37,16 +37,6 @@ spec:
       image: gcr.io/kaniko-project/executor:latest
       securityContext:
         runAsUser: 0
-      env:
-        - name: VITE_OPENAIP_API_KEY
-          # Secret must exist in tekton-pipelines (the namespace where TaskRuns execute).
-          # Create it with:
-          #   kubectl create secret generic openaip-credentials \
-          #     --from-literal=api-key=YOUR_KEY -n tekton-pipelines
-          valueFrom:
-            secretKeyRef:
-              name: openaip-credentials
-              key: api-key
       args:
         - --dockerfile=Dockerfile
         - --context=dir://$(workspaces.source.path)/frontend
@@ -54,7 +44,6 @@ spec:
         - --skip-tls-verify
         - --cache=true
         - --cache-repo=$(params.image)-cache
-        - --build-arg=VITE_OPENAIP_API_KEY=$(VITE_OPENAIP_API_KEY)
         - --digest-file=/tekton/results/IMAGE_DIGEST
     - name: write-image-url
       image: alpine:3.19

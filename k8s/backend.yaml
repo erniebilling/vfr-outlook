@@ -19,6 +19,11 @@ spec:
           image: registry.registry.svc.cluster.local:5000/vfr-backend:latest
           imagePullPolicy: IfNotPresent
           env:
+            - name: OPENAIP_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openaip-credentials
+                  key: api-key
             - name: CORS_ORIGINS
               value: "https://vfr-outlook.broken-top.com"
             - name: OTEL_EXPORTER_OTLP_ENDPOINT

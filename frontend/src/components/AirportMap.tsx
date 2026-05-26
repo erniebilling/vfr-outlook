@@ -72,8 +72,6 @@ export default function AirportMap({
     if (!containerRef.current || mapRef.current) return
     const map = L.map(containerRef.current, { center: [44, -120], zoom: 6, zoomControl: true })
 
-    const openAipKey = import.meta.env.VITE_OPENAIP_API_KEY as string | undefined
-
     // OSM base — always visible at all zoom levels
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
@@ -87,18 +85,14 @@ export default function AirportMap({
       { attribution: 'Aeronautical data &copy; FAA', maxZoom: 12 },
     )
 
-    // OpenAIP airspace + navaid overlay — meaningful content at z7–11
-    const openAip = openAipKey
-      ? L.tileLayer(
-          `https://api.tiles.openaip.net/api/data/openaip/{z}/{x}/{y}.png?apiKey=${openAipKey}`,
-          {
-            attribution: '&copy; <a href="https://www.openaip.net">OpenAIP</a>',
-            minZoom: 7,
-            maxZoom: 11,
-            opacity: 0.9,
-          },
-        )
-      : null
+    // OpenAIP airspace + navaid overlay — proxied through backend so the API
+    // key is never exposed in the browser (see backend/routers/tiles.py).
+    const openAip = L.tileLayer('/api/tiles/openaip/{z}/{x}/{y}.png', {
+      attribution: '&copy; <a href="https://www.openaip.net">OpenAIP</a>',
+      minZoom: 7,
+      maxZoom: 11,
+      opacity: 0.9,
+    })
 
     function updateLayers() {
       const z = map.getZoom()
@@ -107,9 +101,7 @@ export default function AirportMap({
       } else {
         if (map.hasLayer(sectional)) map.removeLayer(sectional)
       }
-      if (openAip) {
-        if (!map.hasLayer(openAip)) openAip.addTo(map)
-      }
+      if (!map.hasLayer(openAip)) openAip.addTo(map)
     }
 
     map.on('zoomend', updateLayers)
