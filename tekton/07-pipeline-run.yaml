@@ -29,12 +29,12 @@ spec:
     pipeline: 30m
     tasks: 25m
   workspaces:
-    # Fresh PVC per run — longhorn-fast for build speed
+    # Fresh PVC per run — longhorn-ephemeral (1 replica on NVMe; throwaway build data)
     - name: shared-data
       volumeClaimTemplate:
         spec:
           accessModes: [ReadWriteOnce]
-          storageClassName: longhorn-fast
+          storageClassName: longhorn-ephemeral
           resources:
             requests:
               storage: 1Gi

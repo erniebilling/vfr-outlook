@@ -81,7 +81,7 @@ spec:
             volumeClaimTemplate:
               spec:
                 accessModes: [ReadWriteOnce]
-                storageClassName: longhorn-fast
+                storageClassName: longhorn-ephemeral
                 resources:
                   requests:
                     storage: 1Gi
