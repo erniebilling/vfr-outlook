@@ -51,9 +51,13 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: cloudflared
-          image: cloudflare/cloudflared:2026.3.0
+          image: cloudflare/cloudflared:2026.11.1
           args:
             - tunnel
+            # Cluster is IPv4-only (no IPv6 route from pods); since 2026.4.0 the
+            # default is "auto", which can pick unreachable IPv6 edge addresses.
+            - --edge-ip-version
+            - "4"
             - --config
             - /etc/cloudflared/config.yaml
             - run
