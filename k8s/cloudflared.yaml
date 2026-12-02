@@ -51,7 +51,7 @@ spec:
               topologyKey: kubernetes.io/hostname
       containers:
         - name: cloudflared
-          image: cloudflare/cloudflared:2026.11.1
+          image: cloudflare/cloudflared:2026.11.2
           args:
             - tunnel
             # Cluster is IPv4-only (no IPv6 route from pods); since 2026.4.0 the
