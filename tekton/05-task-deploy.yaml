@@ -33,7 +33,7 @@ spec:
       description: Cloned repo (provides k8s/ manifests)
   steps:
     - name: apply-manifests
-      image: alpine/k8s:1.31.4
+      image: alpine/k8s:1.36.6
       script: |
         #!/bin/bash
         set -euo pipefail
@@ -41,7 +41,7 @@ spec:
           -n $(params.deploy-namespace)
 
     - name: update-images
-      image: alpine/k8s:1.31.4
+      image: alpine/k8s:1.36.6
       script: |
         #!/bin/bash
         set -euo pipefail
@@ -53,7 +53,7 @@ spec:
           -n $(params.deploy-namespace)
 
     - name: wait-for-rollout
-      image: alpine/k8s:1.31.4
+      image: alpine/k8s:1.36.6
       script: |
         #!/bin/bash
         set -euo pipefail

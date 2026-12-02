@@ -34,7 +34,7 @@ spec:
       description: Cloned repo source
   steps:
     - name: build-and-push
-      image: gcr.io/kaniko-project/executor:latest
+      image: ghcr.io/osscontainertools/kaniko:v1.29.2
       securityContext:
         runAsUser: 0
       args:
@@ -46,7 +46,7 @@ spec:
         - --cache-repo=$(params.image)-cache
         - --digest-file=/tekton/results/IMAGE_DIGEST
     - name: write-image-url
-      image: alpine:3.19
+      image: alpine:3.24.4
       script: |
         #!/bin/sh
         printf "%s:%s" "$(params.image)" "$(params.tag)" > $(results.IMAGE_URL.path)
