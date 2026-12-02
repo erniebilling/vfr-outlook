@@ -9,23 +9,30 @@ load_dotenv()
 from otel import configure_otel
 configure_otel()
 
+import asyncio
 import httpx
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
 from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
 from routers import airport, tiles
+import access_log
+from client_ip import client_ip, refresh_trusted_proxies, trusted_proxy_refresher
 
 # Shared limiter instance — imported by routers that need per-endpoint limits.
-limiter = Limiter(key_func=get_remote_address)
+# Keyed on the real client IP (CF-Connecting-IP via cloudflared), not the TCP
+# peer, which for all public traffic is one of the two cloudflared pods.
+limiter = Limiter(key_func=client_ip)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    # Learn the cloudflared pod IPs before serving, then keep them current.
+    await refresh_trusted_proxies()
+    refresher = asyncio.create_task(trusted_proxy_refresher())
     # Shared HTTP client — one connection pool for all outbound weather API
     # calls.  Keeps TCP connections warm across requests and makes per-request
     # connection overhead negligible during region/trip fan-outs.
@@ -35,6 +42,7 @@ async def lifespan(app: FastAPI):
     ) as client:
         app.state.http_client = client
         yield
+    refresher.cancel()
 
 
 app = FastAPI(
@@ -57,6 +65,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+access_log.install(app)
 
 app.include_router(airport.router)
 app.include_router(tiles.router)

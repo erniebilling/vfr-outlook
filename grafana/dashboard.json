@@ -79,6 +79,24 @@
       "id": "logs",
       "name": "Logs",
       "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "geomap",
+      "name": "Geomap",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "bargauge",
+      "name": "Bar gauge",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "piechart",
+      "name": "Pie chart",
+      "version": ""
     }
   ],
   "annotations": {
@@ -445,12 +463,643 @@
       ]
     },
     {
+      "type": "row",
+      "id": 108,
+      "title": "Where Requests Come From",
       "collapsed": false,
       "gridPos": {
         "h": 1,
         "w": 24,
         "x": 0,
         "y": 5
+      },
+      "panels": []
+    },
+    {
+      "type": "stat",
+      "id": 75,
+      "title": "Unique Client IPs",
+      "datasource": {
+        "type": "loki",
+        "uid": "${DS_LOKI}"
+      },
+      "description": "Distinct client IPs over the selected range (real visitor IPs via CF-Connecting-IP; LAN clients by their direct address).",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 0,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "expr": "count(sum by (client_ip) (count_over_time({app=\"vfr-backend\"} |= `\"event\":\"http_request\"` | json [$__range])))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "blue"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "stat",
+      "id": 76,
+      "title": "Countries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Distinct visitor countries (CF-IPCountry) with traffic in the selected range.",
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 6,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "count(sum by (country) (increase(otel_vfr_client_requests_total{exported_job=~\"$job\", country!~\"LAN|unknown\"}[$__range])) > 0)",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "purple"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value"
+      }
+    },
+    {
+      "type": "piechart",
+      "id": 77,
+      "title": "Public vs LAN",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Requests arriving through Cloudflare Tunnel vs directly on the LAN (ingress / LoadBalancer).",
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 6
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "sum by (via) (increase(otel_vfr_client_requests_total{exported_job=~\"$job\"}[$__range]))",
+          "legendFormat": "{{via}}",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "displayLabels": [
+          "percent"
+        ],
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "showLegend": true,
+          "values": [
+            "value",
+            "percent"
+          ]
+        },
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "tooltip": {
+          "mode": "single"
+        }
+      }
+    },
+    {
+      "type": "geomap",
+      "id": 70,
+      "title": "Requests by Country",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Request count per visitor country (Cloudflare CF-IPCountry) over the selected range. Marker size and colour scale with requests.",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 0,
+        "y": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "sum by (country) (increase(otel_vfr_client_requests_total{exported_job=~\"$job\", country!~\"LAN|unknown\"}[$__range])) > 0",
+          "format": "table",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "continuous-BlYlRd"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "view": {
+          "id": "zero",
+          "lat": 20,
+          "lon": 0,
+          "zoom": 1.3,
+          "allLayers": true
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": false,
+          "showAttribution": true
+        },
+        "basemap": {
+          "type": "default",
+          "name": "Basemap",
+          "config": {}
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Countries",
+            "tooltip": true,
+            "location": {
+              "mode": "lookup",
+              "lookup": "country",
+              "gazetteer": "public/gazetteer/countries.json"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "field": "Value",
+                  "min": 5,
+                  "max": 30,
+                  "fixed": 5
+                },
+                "color": {
+                  "field": "Value"
+                },
+                "opacity": 0.6,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                },
+                "text": {
+                  "mode": "field",
+                  "field": "country",
+                  "fixed": ""
+                },
+                "textConfig": {
+                  "fontSize": 10,
+                  "offsetY": -14,
+                  "textAlign": "center",
+                  "textBaseline": "middle"
+                }
+              }
+            }
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      }
+    },
+    {
+      "type": "geomap",
+      "id": 71,
+      "title": "Requests by City",
+      "datasource": {
+        "type": "loki",
+        "uid": "${DS_LOKI}"
+      },
+      "description": "Request count per visitor city, from the backend access log in Loki. Needs Cloudflare's 'Add visitor location headers' managed transform (CF-IPCity / CF-IPLatitude / CF-IPLongitude); empty without it.",
+      "gridPos": {
+        "h": 12,
+        "w": 12,
+        "x": 12,
+        "y": 10
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "expr": "sum by (city, country, lat, lon) (count_over_time({app=\"vfr-backend\"} |= `\"event\":\"http_request\"` | json | lat != \"\" [$__range]))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Requests",
+              "Value #A": "Requests"
+            }
+          }
+        },
+        {
+          "id": "convertFieldType",
+          "options": {
+            "conversions": [
+              {
+                "targetField": "lat",
+                "destinationType": "number"
+              },
+              {
+                "targetField": "lon",
+                "destinationType": "number"
+              }
+            ],
+            "fields": {}
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "continuous-BlYlRd"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "view": {
+          "id": "zero",
+          "lat": 20,
+          "lon": 0,
+          "zoom": 1.3,
+          "allLayers": true
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": false,
+          "showAttribution": true
+        },
+        "basemap": {
+          "type": "default",
+          "name": "Basemap",
+          "config": {}
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Cities",
+            "tooltip": true,
+            "location": {
+              "mode": "coords",
+              "latitude": "lat",
+              "longitude": "lon"
+            },
+            "config": {
+              "showLegend": true,
+              "style": {
+                "size": {
+                  "field": "Requests",
+                  "min": 4,
+                  "max": 24,
+                  "fixed": 5
+                },
+                "color": {
+                  "field": "Requests"
+                },
+                "opacity": 0.6,
+                "symbol": {
+                  "mode": "fixed",
+                  "fixed": "img/icons/marker/circle.svg"
+                }
+              }
+            }
+          }
+        ],
+        "tooltip": {
+          "mode": "details"
+        }
+      }
+    },
+    {
+      "type": "bargauge",
+      "id": 72,
+      "title": "Top Countries",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Requests by visitor country over the selected range. LAN = direct (not via Cloudflare); unknown = Cloudflare couldn't geolocate.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 0,
+        "y": 22
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "topk(15, sum by (country) (increase(otel_vfr_client_requests_total{exported_job=~\"$job\"}[$__range])) > 0)",
+          "legendFormat": "{{country}}",
+          "instant": true,
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "color": {
+            "mode": "continuous-BlPu"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "gradient",
+        "showUnfilled": true,
+        "valueMode": "color",
+        "namePlacement": "left",
+        "sizing": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      },
+      "transformations": [
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": [
+              {
+                "desc": true,
+                "displayName": "Value"
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "timeseries",
+      "id": 73,
+      "title": "Request Rate by Country",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
+      "description": "Top 8 countries by request rate.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 8,
+        "y": 22
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
+          "expr": "topk(8, sum by (country) (rate(otel_vfr_client_requests_total{exported_job=~\"$job\"}[$__rate_interval])))",
+          "legendFormat": "{{country}}",
+          "refId": "A"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 1,
+            "fillOpacity": 10,
+            "stacking": {
+              "mode": "normal",
+              "group": "A"
+            },
+            "showPoints": "never"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "type": "table",
+      "id": 74,
+      "title": "Top Client IPs",
+      "datasource": {
+        "type": "loki",
+        "uid": "${DS_LOKI}"
+      },
+      "description": "Busiest client IPs over the selected range, from the backend access log.",
+      "gridPos": {
+        "h": 8,
+        "w": 8,
+        "x": 16,
+        "y": 22
+      },
+      "targets": [
+        {
+          "datasource": {
+            "type": "loki",
+            "uid": "${DS_LOKI}"
+          },
+          "expr": "topk(25, sum by (client_ip, country, city) (count_over_time({app=\"vfr-backend\"} |= `\"event\":\"http_request\"` | json [$__range])))",
+          "queryType": "instant",
+          "refId": "A"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "labelsToFields",
+          "options": {
+            "mode": "columns"
+          }
+        },
+        {
+          "id": "merge",
+          "options": {}
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "indexByName": {
+              "client_ip": 0,
+              "country": 1,
+              "city": 2,
+              "Value": 3,
+              "Value #A": 3
+            },
+            "renameByName": {
+              "client_ip": "IP",
+              "country": "Country",
+              "city": "City",
+              "Value": "Requests",
+              "Value #A": "Requests"
+            }
+          }
+        },
+        {
+          "id": "sortBy",
+          "options": {
+            "fields": [
+              {
+                "desc": true,
+                "displayName": "Requests"
+              }
+            ]
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto",
+            "filterable": true
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requests"
+            },
+            "properties": [
+              {
+                "id": "custom.cellOptions",
+                "value": {
+                  "type": "gauge",
+                  "mode": "basic"
+                }
+              },
+              {
+                "id": "decimals",
+                "value": 0
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "cellHeight": "sm",
+        "footer": {
+          "show": false
+        }
+      }
+    },
+    {
+      "collapsed": false,
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 30
       },
       "id": 101,
       "title": "Request Throughput",
@@ -486,7 +1135,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 6
+        "y": 31
       },
       "id": 10,
       "options": {
@@ -613,7 +1262,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 6
+        "y": 31
       },
       "id": 11,
       "options": {
@@ -651,7 +1300,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 14
+        "y": 39
       },
       "id": 102,
       "title": "Latency",
@@ -683,7 +1332,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 15
+        "y": 40
       },
       "id": 20,
       "options": {
@@ -701,7 +1350,7 @@
           "sort": "desc"
         }
       },
-      "title": "Forecast Duration \u2014 p50 / p95 / p99",
+      "title": "Forecast Duration — p50 / p95 / p99",
       "type": "timeseries",
       "targets": [
         {
@@ -759,7 +1408,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 15
+        "y": 40
       },
       "id": 21,
       "options": {
@@ -777,7 +1426,7 @@
           "sort": "desc"
         }
       },
-      "title": "HTTP Server Latency by Route \u2014 p50 / p95 / p99",
+      "title": "HTTP Server Latency by Route — p50 / p95 / p99",
       "type": "timeseries",
       "targets": [
         {
@@ -815,7 +1464,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 23
+        "y": 48
       },
       "id": 103,
       "title": "Business Metrics",
@@ -850,7 +1499,7 @@
         "h": 8,
         "w": 8,
         "x": 0,
-        "y": 24
+        "y": 49
       },
       "id": 30,
       "options": {
@@ -927,7 +1576,7 @@
         "h": 8,
         "w": 8,
         "x": 8,
-        "y": 24
+        "y": 49
       },
       "id": 31,
       "options": {
@@ -1004,7 +1653,7 @@
         "h": 8,
         "w": 8,
         "x": 16,
-        "y": 24
+        "y": 49
       },
       "id": 32,
       "options": {
@@ -1022,7 +1671,7 @@
           "sort": "none"
         }
       },
-      "title": "Region Query \u2014 Airports Returned Distribution",
+      "title": "Region Query — Airports Returned Distribution",
       "type": "timeseries",
       "targets": [
         {
@@ -1060,7 +1709,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 32
+        "y": 57
       },
       "id": 104,
       "title": "Outbound HTTP (Weather API calls)",
@@ -1092,7 +1741,7 @@
         "h": 8,
         "w": 12,
         "x": 0,
-        "y": 33
+        "y": 58
       },
       "id": 40,
       "options": {
@@ -1150,7 +1799,7 @@
         "h": 8,
         "w": 12,
         "x": 12,
-        "y": 33
+        "y": 58
       },
       "id": 41,
       "options": {
@@ -1189,7 +1838,7 @@
         "h": 1,
         "w": 24,
         "x": 0,
-        "y": 70
+        "y": 95
       },
       "id": 105,
       "title": "Distributed Traces",
@@ -1255,14 +1904,14 @@
         "h": 10,
         "w": 24,
         "x": 0,
-        "y": 71
+        "y": 96
       },
       "id": 50,
       "options": {
         "frameIndex": 0,
         "showHeader": true
       },
-      "title": "Recent Traces \u2014 all endpoints",
+      "title": "Recent Traces — all endpoints",
       "type": "table",
       "targets": [
         {
@@ -1279,17 +1928,27 @@
     },
     {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 52 },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 77
+      },
       "id": 107,
       "title": "External API Health (Stress Test Instrumentation)",
       "type": "row"
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "description": "p99 latency for each instrumented external call type: metar, noaa_points, noaa_forecast, open_meteo",
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "line",
             "fillOpacity": 10,
@@ -1301,28 +1960,46 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 53 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 78
+      },
       "id": 60,
       "options": {
         "legend": {
-          "calcs": ["mean", "max", "lastNotNull"],
+          "calcs": [
+            "mean",
+            "max",
+            "lastNotNull"
+          ],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "title": "External Call Latency p99 by Service",
       "type": "timeseries",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "histogram_quantile(0.99, sum by (le, service) (rate(otel_vfr_external_duration_milliseconds_bucket{exported_job=~\"$job\"}[$__rate_interval])))",
           "legendFormat": "p99 {{service}}",
           "refId": "A"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "histogram_quantile(0.50, sum by (le, service) (rate(otel_vfr_external_duration_milliseconds_bucket{exported_job=~\"$job\"}[$__rate_interval])))",
           "legendFormat": "p50 {{service}}",
           "refId": "B"
@@ -1330,11 +2007,16 @@
       ]
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "description": "Rate of HTTP 429 rate-limit responses received from external weather APIs, by service",
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "line",
             "fillOpacity": 20,
@@ -1346,30 +2028,53 @@
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 0.01 },
-              { "color": "red", "value": 0.1 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.01
+              },
+              {
+                "color": "red",
+                "value": 0.1
+              }
             ]
           }
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 53 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 78
+      },
       "id": 61,
       "options": {
         "legend": {
-          "calcs": ["mean", "max"],
+          "calcs": [
+            "mean",
+            "max"
+          ],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "title": "External API Rate Limit Events (429/s)",
       "type": "timeseries",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "sum by (service) (rate(otel_vfr_external_rate_limit_total{exported_job=~\"$job\"}[$__rate_interval]))",
           "legendFormat": "429 {{service}}",
           "refId": "A"
@@ -1377,11 +2082,16 @@
       ]
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "description": "Timeout events per second by external service. Spikes here indicate the service is unreachable or overloaded — check for timeout cascade in region/trip requests.",
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "line",
             "fillOpacity": 20,
@@ -1393,22 +2103,36 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 61 },
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 86
+      },
       "id": 62,
       "options": {
         "legend": {
-          "calcs": ["mean", "max"],
+          "calcs": [
+            "mean",
+            "max"
+          ],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
-        "tooltip": { "mode": "multi", "sort": "desc" }
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
       },
       "title": "External API Timeout Rate by Service",
       "type": "timeseries",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "sum by (service) (rate(otel_vfr_external_timeout_total{exported_job=~\"$job\"}[$__rate_interval]))",
           "legendFormat": "timeout {{service}}",
           "refId": "A"
@@ -1416,17 +2140,31 @@
       ]
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "description": "Open-Meteo cache hit rate (%). Low values under region/trip load indicate cache is cold or too many unique grid cells are being queried. Target: >80% during repeated region queries.",
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "red", "value": null },
-              { "color": "yellow", "value": 0.5 },
-              { "color": "green", "value": 0.8 }
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.5
+              },
+              {
+                "color": "green",
+                "value": 0.8
+              }
             ]
           },
           "unit": "percentunit",
@@ -1435,7 +2173,12 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 61 },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 12,
+        "y": 86
+      },
       "id": 63,
       "options": {
         "colorMode": "background",
@@ -1443,7 +2186,9 @@
         "justifyMode": "auto",
         "orientation": "auto",
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "fields": "",
           "values": false
         },
@@ -1453,7 +2198,10 @@
       "type": "stat",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "sum(rate(otel_vfr_cache_hit_total{exported_job=~\"$job\"}[$__rate_interval])) / (sum(rate(otel_vfr_cache_hit_total{exported_job=~\"$job\"}[$__rate_interval])) + sum(rate(otel_vfr_cache_miss_total{exported_job=~\"$job\"}[$__rate_interval])))",
           "legendFormat": "hit rate",
           "refId": "A"
@@ -1461,24 +2209,43 @@
       ]
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "description": "Current number of airport forecasts being fetched concurrently (fan-out depth). High sustained values correlate with increased external API pressure.",
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "thresholds" },
+          "color": {
+            "mode": "thresholds"
+          },
           "thresholds": {
             "mode": "absolute",
             "steps": [
-              { "color": "green", "value": null },
-              { "color": "yellow", "value": 20 },
-              { "color": "red", "value": 40 }
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 20
+              },
+              {
+                "color": "red",
+                "value": 40
+              }
             ]
           },
           "unit": "none"
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 61 },
+      "gridPos": {
+        "h": 4,
+        "w": 6,
+        "x": 18,
+        "y": 86
+      },
       "id": 64,
       "options": {
         "colorMode": "background",
@@ -1486,7 +2253,9 @@
         "justifyMode": "auto",
         "orientation": "auto",
         "reduceOptions": {
-          "calcs": ["lastNotNull"],
+          "calcs": [
+            "lastNotNull"
+          ],
           "fields": "",
           "values": false
         },
@@ -1496,7 +2265,10 @@
       "type": "stat",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "sum(otel_vfr_region_inflight_airports{exported_job=~\"$job\"})",
           "legendFormat": "inflight",
           "refId": "A"
@@ -1504,11 +2276,16 @@
       ]
     },
     {
-      "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${DS_PROMETHEUS}"
+      },
       "description": "Open-Meteo cache hit vs miss over time. Divergence between rounds of cache-warm tests indicates effective caching. If misses dominate even after warm-up, investigate grid key diversity or TTL.",
       "fieldConfig": {
         "defaults": {
-          "color": { "mode": "palette-classic" },
+          "color": {
+            "mode": "palette-classic"
+          },
           "custom": {
             "drawStyle": "line",
             "fillOpacity": 15,
@@ -1520,28 +2297,45 @@
         },
         "overrides": []
       },
-      "gridPos": { "h": 4, "w": 12, "x": 12, "y": 65 },
+      "gridPos": {
+        "h": 4,
+        "w": 12,
+        "x": 12,
+        "y": 90
+      },
       "id": 65,
       "options": {
         "legend": {
-          "calcs": ["mean", "lastNotNull"],
+          "calcs": [
+            "mean",
+            "lastNotNull"
+          ],
           "displayMode": "table",
           "placement": "bottom",
           "showLegend": true
         },
-        "tooltip": { "mode": "multi", "sort": "none" }
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
       },
       "title": "Open-Meteo Cache Hits vs Misses",
       "type": "timeseries",
       "targets": [
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "sum(rate(otel_vfr_cache_hit_total{exported_job=~\"$job\"}[$__rate_interval]))",
           "legendFormat": "hits/s",
           "refId": "A"
         },
         {
-          "datasource": { "type": "prometheus", "uid": "${DS_PROMETHEUS}" },
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${DS_PROMETHEUS}"
+          },
           "expr": "sum(rate(otel_vfr_cache_miss_total{exported_job=~\"$job\"}[$__rate_interval]))",
           "legendFormat": "misses/s",
           "refId": "B"
@@ -1550,7 +2344,12 @@
     },
     {
       "collapsed": false,
-      "gridPos": { "h": 1, "w": 24, "x": 0, "y": 69 },
+      "gridPos": {
+        "h": 1,
+        "w": 24,
+        "x": 0,
+        "y": 94
+      },
       "id": 106,
       "title": "Logs",
       "type": "row"
@@ -1560,7 +2359,12 @@
         "type": "loki",
         "uid": "${DS_LOKI}"
       },
-      "gridPos": { "h": 12, "w": 24, "x": 0, "y": 70 },
+      "gridPos": {
+        "h": 12,
+        "w": 24,
+        "x": 0,
+        "y": 95
+      },
       "id": 51,
       "options": {
         "dedupStrategy": "none",
@@ -1572,7 +2376,7 @@
         "sortOrder": "Descending",
         "wrapLogMessage": true
       },
-      "title": "Backend errors \u2014 WARNING and above",
+      "title": "Backend errors — WARNING and above",
       "type": "logs",
       "targets": [
         {
@@ -1630,7 +2434,7 @@
   },
   "timepicker": {},
   "timezone": "browser",
-  "title": "VFR Outlook \u2014 Service Health",
+  "title": "VFR Outlook — Service Health",
   "uid": "vfr-outlook-service-health",
   "version": 8,
   "weekStart": ""

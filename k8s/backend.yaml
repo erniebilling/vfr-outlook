@@ -32,6 +32,10 @@ spec:
               value: "vfr-outlook-backend"
             - name: OTEL_DEPLOYMENT_ENV
               value: "production"
+            # cloudflared pod IPs (headless Service in cloudflared.yaml) — the
+            # only peers trusted to supply the real client IP / location.
+            - name: TRUSTED_PROXY_HOSTS
+              value: "cloudflared-peers.vfr-outlook.svc.cluster.local"
           ports:
             - containerPort: 8000
           readinessProbe:

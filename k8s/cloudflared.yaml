@@ -88,3 +88,22 @@ spec:
         - name: credentials
           secret:
             secretName: cloudflared-credentials
+---
+# Headless Service: DNS returns the cloudflared pod IPs. The backend resolves
+# this (TRUSTED_PROXY_HOSTS) to decide which peers may set CF-Connecting-IP /
+# CF-IPCountry, so LAN clients hitting the backend directly can't spoof them.
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudflared-peers
+  namespace: vfr-outlook
+spec:
+  clusterIP: None
+  # Include pods before they pass the liveness probe so a fresh cloudflared
+  # pod's traffic is attributed correctly from its first request.
+  publishNotReadyAddresses: true
+  selector:
+    app: cloudflared
+  ports:
+    - name: metrics
+      port: 20241

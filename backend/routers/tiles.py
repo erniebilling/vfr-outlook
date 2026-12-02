@@ -2,7 +2,8 @@ import os
 import logging
 from fastapi import APIRouter, Request, Response
 from slowapi import Limiter
-from slowapi.util import get_remote_address
+
+from client_ip import client_ip
 
 logger = logging.getLogger(__name__)
 
@@ -28,7 +29,7 @@ _TILE_ORIGINS = {
 _RATE_LIMIT = "300/minute"
 
 # Re-use the app-level limiter registered in main.py.
-_limiter = Limiter(key_func=get_remote_address)
+_limiter = Limiter(key_func=client_ip)
 
 
 def _referer_allowed(request: Request) -> bool:
@@ -55,7 +56,7 @@ async def openaip_tile(z: int, x: int, y: int, request: Request) -> Response:
         logger.warning(
             "tile request rejected: bad referer %r from %s",
             request.headers.get("referer") or request.headers.get("origin", ""),
-            request.client.host if request.client else "unknown",
+            client_ip(request),
         )
         return Response(status_code=403)
 
